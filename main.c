@@ -1,15 +1,18 @@
 /*
+    If you want to follow along, make sure read the Digitizing Letterforms section before continuing.
+
+    Defined in the Font Table section
     TrueType font table: 
-    Tag	    Table
-    'cmap'	character to glyph mapping
-    'glyf'	glyph data
-    'head'	font header
-    'hhea'	horizontal header
-    'hmtx'	horizontal metrics
-    'loca'	index to location
-    'maxp'	maximum profile
-    'name'	naming
-    'post'	PostScript
+        Tag	    Table
+        'cmap'	character to glyph mapping
+        'glyf'	glyph data
+        'head'	font header
+        'hhea'	horizontal header
+        'hmtx'	horizontal metrics
+        'loca'	index to location
+        'maxp'	maximum profile
+        'name'	naming
+        'post'	PostScript
 
     Each TrueType is created as a set of points shaping a parabolic curve.
     Types of curves:
@@ -75,17 +78,19 @@
     given the parameters described in the Digitizing Letterforms section. This section describes the
     legibility at low resolution and different sizes.
 
-    If you want to follow allong, make sure read the Digitizing Letterforms section before continuing.
-
     YAAAY, now we can start implementing a TrueType font in C :).
 
     Now im gonna be honest, this isn't easy for me, honestly have no idea what I'm doing. AI and the
     internet is going to be my best friend for this project lol.
 */
 
-#include <stdio.h>
+//#include <stdio.h>
+#include <wchar.h>
+#include <locale.h>
 
 int main(void) {
-    printf("Hello, World! :)\n");
+    setlocale(LC_ALL, "");
+    wchar_t ch = 0x0C9A;
+    wprintf(L"%lc\n", ch);
     return 0;
 }
