@@ -84,7 +84,8 @@
     internet is going to be my best friend for this project lol.
 */
 
-//#include <stdio.h>
+#include "test/atlas_test.h"
+
 #include <wchar.h>
 #include <locale.h>
 
@@ -92,5 +93,7 @@ int main(void) {
     setlocale(LC_ALL, "");
     wchar_t ch = 0x0C9A;
     wprintf(L"%lc\n", ch);
+
+    test_getCodePoint();
     return 0;
 }
