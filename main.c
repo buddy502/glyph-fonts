@@ -5,37 +5,15 @@
 #include <string.h>
 
 #include "headers/atlas/atlas.h"
+#include "headers/utils/utils.h"
 
 int main(void) {
     setlocale(LC_ALL, "");
 
-    FILE *file = fopen("fonts/Segoe_UI.ttf", "rb");
+    char *font_file = "fonts/Segoe_UI.ttf";
+    char *mode = "rb";
 
-    if (!file) {
-        perror("fopen");
-        return 1;
-    }
-
-    fseek(file, 0, SEEK_END);
-    long fileSize = ftell(file);
-    rewind(file);
-
-    unsigned char *font = malloc(fileSize);
-
-    if (!font) {
-        perror("malloc");
-        fclose(file);
-        return 1;
-    }
-
-    if (fread(font, 1, fileSize, file) != (size_t)fileSize) {
-        perror("fread");
-        free(font);
-        fclose(file);
-        return 1;
-    }
-
-    fclose(file);
+    unsigned char* font = read_font_file(font_file, mode); 
 
     find_cmap(font);
 
