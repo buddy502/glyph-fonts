@@ -165,12 +165,76 @@
         DSIG: digital signature.
 */
 
-// I'm not going to read the ttf file and turn it into table values. Instead I'm going to take the
-// easier approach and just use the FreeType library.
+
+/*
+    Every ttf is written with these headers, write a function to decode them. For right now, we know
+    that cmap turns unicode into glyphs.
+*/
 
 #include <stdint.h>
-#include <ft2build.h>
-#include FT_FREETYPE_H
+#include <stdio.h>
+
+uint32_t read_u32(const unsigned char *p) {
+    return ((uint32_t)p[0] << 24) |
+           ((uint32_t)p[1] << 16) |
+           ((uint32_t)p[2] << 8)  |
+           ((uint32_t)p[3]);
+}
+
+uint16_t read_u16(const unsigned char *p) {
+    return ((uint16_t)p[0] << 8) | p[1];
+}
+
+void find_cmap(const unsigned char *font) {
+    uint16_t numTables = read_u16(font + 4);
+
+    for (int i = 0; i < numTables; i++) {
+        const unsigned char *entry = font + 12 + i * 16;
+
+        // find character cmap in ascii for header
+        if (entry[0] == 'c' &&
+            entry[1] == 'm' &&
+            entry[2] == 'a' &&
+            entry[3] == 'p') {
+
+            uint32_t offset = read_u32(entry + 8);
+            uint32_t length = read_u32(entry + 12);
+
+            printf("cmap offset: %u\n", offset);
+            printf("cmap length: %u\n", length);
+
+            const unsigned char *cmap = font + offset;
+
+            uint16_t numSubtables = read_u16(cmap + 2);
+
+            for (int i = 0; i < numSubtables; ++i) {
+                // each encoding record is 8 bytes, offset is 4 because of version + subtables
+                const unsigned char *record = cmap + 4 + i * 8;
+
+                uint16_t platformID = read_u16(record);
+                uint16_t encodingID = read_u16(record + 2);
+                uint32_t subtableOffset = read_u32(record + 4);
+
+                const unsigned char *subtable = cmap + subtableOffset;
+
+                uint16_t format = read_u16(subtable);
+
+                printf("Platform ID: %u\n", platformID);
+                printf("Encoding ID: %u\n", encodingID);
+                printf("Subtable offset: %u\n", subtableOffset);
+                printf("Format: %u\n\n", format);
+            }
+
+            printf("cmap version: %u\n", read_u16(cmap));
+            printf("number of subtables: %u\n",
+                   read_u16(cmap + 2));
+
+            return;
+        }
+    }
+
+    printf("cmap not found\n");
+}
 
 /*
    First code point | Last code point |	Byte 1 |    Byte 2 |    Byte 3 |    Byte 4
@@ -183,9 +247,8 @@
 */
 
 /*
-    omg I just realized that I needed help, so I went to look up the function, and it looks like I copied it
+    omg, I just realized that I needed help, so I went to look up the function, and it looks like I copied it
     from geeksforgeeks. I didn't, trust me bro :)
-    Index: Set to location of '\u' for codepoint
 */
 
 #include "headers/atlas/atlas.h"
