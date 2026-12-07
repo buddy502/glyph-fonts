@@ -3,31 +3,44 @@ TEST_FILES = $(wildcard test/*.c)
 
 CC = cc
 BUILD_DIR = build
+RELEASE_DIR = $(BUILD_DIR)/release
+TEST_DIR = $(BUILD_DIR)/tests
 EXECUTABLE = run
+TEST_EXECUTABLE = run_tests
 
-REBUILD = -MMD -MP
-FLAGS = -O2 -Wall -Wextra -lcunit
+DEPFLAGS = -MMD -MP
+CFLAGS  = -O2 -Wall -Wextra -Iheaders $(shell pkg-config --cflags freetype2)
+TEST_DEFS = -DRUN_TESTS
+LDLIBS  = $(shell pkg-config --libs freetype2)
+TEST_LDLIBS = $(LDLIBS) -lcunit
 
-HEADERS = -Iheaders
-
-OBJECTS = $(MAIN_FILES:%.c=$(BUILD_DIR)/%.o) $(TEST_FILES:%.c=$(BUILD_DIR)/%.o)
-DEPS = $(OBJECTS:.o=.d)
+MAIN_OBJECTS = $(MAIN_FILES:%.c=$(RELEASE_DIR)/%.o)
+TEST_OBJECTS = $(MAIN_FILES:%.c=$(TEST_DIR)/%.o) $(TEST_FILES:%.c=$(TEST_DIR)/%.o)
+DEPS = $(MAIN_OBJECTS:.o=.d) $(TEST_OBJECTS:.o=.d)
 
 all: $(EXECUTABLE)
 
-$(EXECUTABLE): $(OBJECTS)
-	$(CC) $^ -o $@ $(FLAGS)
+$(EXECUTABLE): $(MAIN_OBJECTS)
+	$(CC) $^ -o $@ $(LDLIBS)
 
-$(BUILD_DIR)/%.o: %.c | $(BUILD_DIR)
-	@mkdir -p $(@D) # yea claude you got that, smh my head bro
-	$(CC) -c $< -o $@ $(FLAGS) $(REBUILD) $(HEADERS)
+$(TEST_EXECUTABLE): $(TEST_OBJECTS)
+	$(CC) $^ -o $@ $(TEST_LDLIBS)
 
-$(BUILD_DIR):
-	mkdir -p $@
+test: $(TEST_EXECUTABLE)
+	./$(TEST_EXECUTABLE)
+
+# $(@D) creates the output directory (including build/tests/test) as needed
+$(RELEASE_DIR)/%.o: %.c
+	@mkdir -p $(@D)
+	$(CC) -c $< -o $@ $(CFLAGS) $(DEPFLAGS)
+
+$(TEST_DIR)/%.o: %.c
+	@mkdir -p $(@D)
+	$(CC) -c $< -o $@ $(CFLAGS) $(TEST_DEFS) $(DEPFLAGS)
 
 clean:
-	rm -rf $(BUILD_DIR)
+	rm -rf $(BUILD_DIR) $(EXECUTABLE) $(TEST_EXECUTABLE)
 
 -include $(DEPS)
 
-.PHONY: all clean
+.PHONY: all test clean

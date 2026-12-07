@@ -1,4 +1,75 @@
 /*
+    If you want to follow along, make sure read the Digitizing Letterforms section before continuing.
+
+    Each TrueType is created as a set of points shaping a parabolic curve.
+    Types of curves:
+        p(t) = (1-t)2p0 + 2t(1-t)p1 + t2p2  Where t ranges from 0 to 1, 3 control points
+        5 control point curve where 3 points are tangent, point 2 AT curve tangent isn't required
+
+    Contours:
+        Spaces that show distinct shapes in each letter, e.g. 'B' has 2 distinct shapes inside its body.
+        ' '(space) would have no contours since its body has no visible manifestation.
+
+    Contour direction:
+        Used to determine which part of the letter is painted black and white. The first contour
+        is point 0. Subsequent contours use the next empty point, e.g. cont 1 (0-3), cont 2 (4-8).
+
+    Intersecting Contours:
+        In the case of letters like 'Q' there is something called the non-zero winding rule.
+        It determines which areas are filled with black, black areas stay black if over other black areas.
+
+    Compound Glyphs:
+        Characters like "á, é, í, ó, ú, ü, ñ". These glyphs combine 2 different glyphs to create one
+        new compound glyph. There can be more than 2 compunds in a single glyph.
+
+    Compound Glyph Placement:
+        To aid in the placement of the compounded glyphs, an offset must be provided from the first
+        glyph. A glyph can be scaled individually when creating a compound glyph. For example, '½'
+        will have the digits scaled to a smaller degree. They can be rotated, scaled, & shifted.
+
+    Master Grid:
+        The points that make up the glyph outline are placed on a 2-dimensional grid. The grid origin
+        is set to (0,0) and each point must be within the finite range of -16384 through +16383 font-units.
+
+        em is the unit of measurement where em defined in the font file. The higher the granularity, the
+        better the subtlety of the letter.
+
+        At 12 pt with 2048 units per em, one font unit is 12 / 2048, or about 0.00586 pt
+
+    Placing Glyphs on the Grid:
+        The coordinates used for the glyph also determine the placement of the following glyphs.
+
+        A common convention is to place the glyph origin so that the value of the left edge of
+            the glyph will equal the left side bearing.
+
+        Example of a glyph defined in a 2D plane.
+        lsb (left edge of glyph), rsb (right edge of glyph), y (center of x-axis, or at lsb), x (bottom)
+
+        For a non-roman font like kanji, it's best to center the font within the advance width for
+        aesthetic and symmetrical purposes.
+
+        In certain cases the font manufacturer may decide to have characters extend outside the em.
+
+    How many points are necessary?
+        Apparently you just figure it out by trial and error to find just the right amount.
+
+    Where should points be located?
+        The points should be located on the extrema. It's important to put points on inflection points
+        where the point is an off-curve point, like the top of 'A' for example.
+
+    This is enough to actually understand how fonts are created. The other sections describe how the
+    TrueType font works in chapter such as, font engine, instruction set, Font Tables, Instruction Set Summary
+    Glyph Mappings, Converting Outlines, Font Feature Registry. 
+
+    We will be implementing the section Instructing Fonts. this section describes how to implement a font
+    given the parameters described in the Digitizing Letterforms section. This section describes the
+    legibility at low resolution and different sizes.
+
+    Now im gonna be honest, this isn't easy for me, honestly have no idea what I'm doing. AI and the
+    internet is going to be my best friend for this project lol.
+*/
+
+/*
     Pre render font before usage.
 
     Scaling Formula:
@@ -37,8 +108,6 @@
         argument1, argument2: the offset (x, y), or the two point numbers to align.
         In our case, y-axis will be at origin.
 */
-
-
 /*
     Currently, my idea is to use hex values in w_char to represent the characters in the font codepoint.
 
@@ -57,18 +126,101 @@
 
     The surrogate range from U+D800 to U+DFFF is excluded from valid utf-8, validate on utf-16 to utf-32
 */
-#include <stdint.h>
 
+/*
+    * Core tables (required):
+
+        head: global font header: version, units per em (commonly 1000 or 2048), bounding box,
+            creation/modification dates, and the index-to-location format flag.
+        maxp: maximum profile: glyph count and memory limits for the rasterizer.
+        hhea / hmtx: horizontal layout metrics: ascender, descender, line gap,
+            and per-glyph advance width and left side bearing.
+        cmap: character map: translates character codes (Unicode, legacy encodings) into glyph indices.
+            This is how text becomes glyphs.
+        loca / glyf: the outlines. glyf stores each glyph's shape as contours of quadratic Bézier curves
+            (on-curve and off-curve points), or as composites that reference other glyphs
+            (an accented letter built from a base letter plus an accent).
+            loca is the index giving each glyph's offset into glyf.
+        name: human-readable strings: family name, style, copyright, license, designer, version.
+        post: PostScript-related data: glyph names and italic angle, underline position.
+        OS/2: weight class, width class, Unicode range coverage, typographic metrics, embedding permissions.
+
+    * Hinting tables (optional, rendering quality):
+
+        cvt , fpgm, prep: bytecode instructions and control values that snap outlines to the pixel grid at
+            small sizes.
+        gasp: tells the rasterizer when to use grid-fitting or smoothing.
+
+    * Layout and typographic features (optional)
+
+        kern: pair kerning (older style), or GPOS / GSUB (OpenType layout) for kerning, ligatures, alternates,
+            and script-specific shaping.
+        GDEF: glyph classifications used by layout tables.
+
+    * Other optional tables:
+
+        fvar, gvar, avar: variable font axes and variations (weight, width, and so on).
+        vhea / vmtx: vertical layout metrics.
+        sbix, CBDT/CBLC, COLR/CPAL: bitmap or color glyphs (emoji).
+        DSIG: digital signature.
+*/
+
+// I'm not going to read the ttf file and turn it into table values. Instead I'm going to take the
+// easier approach and just use the FreeType library.
+
+#include <stdint.h>
+#include <ft2build.h>
+#include FT_FREETYPE_H
+
+/*
+   First code point | Last code point |	Byte 1 |    Byte 2 |    Byte 3 |    Byte 4
+        U+0000	        U+007F	        0yyyzzzz	
+        U+0080	        U+07FF	        110xxxyy	10yyzzzz	
+        U+0800	        U+FFFF	        1110wwww	10xxxxyy	10yyzzzz	
+        U+010000	    U+10FFFF	    11110uvv	10vvwwww	10xxxxyy	10yyzzzz
+
+    Use bitmask to check for byte count.
+*/
+
+// omg I just realized that I needed help, so I went to look up the function, and it looks like I copied it
+// from geeksforgeeks. I didn't, trust me bro :)
 long getCodePoint(const unsigned char *str, int index) {
-    // idk why people use int so much when there's a max of like 10 digits.
     uint8_t pos = 0;
 
     while (*str) {
-        unsigned long *codepoint;
+        unsigned long codepoint;
         uint8_t bytes;
 
-        if (pos == index) {
+        if ((*str & 0x80) == 0) {
+            codepoint = *str;
+            bytes = 1;
+        } else if ((*str & 0xE0) == 0xC0) {
+            codepoint = *str & 0x1F;
+            bytes = 2;
+        } else if ((*str & 0xF0) == 0xE0) {
+            codepoint = *str & 0x0F;
+            bytes = 3;
+        } else if ((*str & 0xF8) == 0xF0) {
+            codepoint = *str & 0x07;
+            bytes = 4;
+        } else {
+            return 0xFFFD;
         }
+
+        for (int i = 1; i < bytes; ++i){
+            if ((str[i] & 0xC0) != 0x80)
+                return -1;
+
+            codepoint = (codepoint << 6) | (str[i] & 0x3F);
+        }
+
+
+        if (pos == index)
+            return codepoint;
+
+        str += bytes;
         pos++;
     }
+
+    return 0xFFFD;
 }
