@@ -182,12 +182,24 @@
     Use bitmask to check for byte count.
 */
 
-// omg I just realized that I needed help, so I went to look up the function, and it looks like I copied it
-// from geeksforgeeks. I didn't, trust me bro :)
-long getCodePoint(const unsigned char *str, int index) {
-    uint8_t pos = 0;
+/*
+    omg I just realized that I needed help, so I went to look up the function, and it looks like I copied it
+    from geeksforgeeks. I didn't, trust me bro :)
+    Index: Set to location of '\u' for codepoint
+*/
+
+#include "headers/atlas/atlas.h"
+
+long getCodePoint(const unsigned char *str, size_t len, int index, CodePointCursor *cursor) {
+    const unsigned char *p = str;
+    int pos = 0;
+    if (cursor && cursor->base == str && cursor->pos <= index) {
+        p = cursor->ptr;
+        pos = cursor->pos;
+    }
 
     while (*str) {
+        // don't abbreviate codepoint 😭
         unsigned long codepoint;
         uint8_t bytes;
 
@@ -204,23 +216,35 @@ long getCodePoint(const unsigned char *str, int index) {
             codepoint = *str & 0x07;
             bytes = 4;
         } else {
-            return 0xFFFD;
+            return -1;
         }
 
         for (int i = 1; i < bytes; ++i){
+            if (str[i] == '\0') {
+
+            }
             if ((str[i] & 0xC0) != 0x80)
                 return -1;
 
             codepoint = (codepoint << 6) | (str[i] & 0x3F);
         }
 
+        if ((bytes == 3 && codepoint < 0x800) ||
+                (bytes == 4 && codepoint < 0x10000) ||
+                (codepoint >= 0xD800 && codepoint <= 0xDFFF) ||
+                codepoint > 0x10FFFF)
+            return -1;
 
-        if (pos == index)
+        if (pos == index) {
+            if (cursor)
+                cursor->base = str; cursor->ptr = p; cursor->pos = pos;
+
             return codepoint;
+        }
 
         str += bytes;
         pos++;
     }
 
-    return 0xFFFD;
+    return -1;
 }
