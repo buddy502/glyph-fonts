@@ -1,12 +1,15 @@
 # TrueType Font Docs
 * [TrueType Apple Documentation](https://developer.apple.com/fonts/TrueType-Reference-Manual/)
-* [TrueType Microsoft Documentation](https://learn.microsoft.com/en-gb/typography/opentype/spec/otff)
 After some consideration, I think it's best to ignore the Apple documentation. The Microsoft docs has
 the same amount of information but it's structured better.
+* [TrueType Microsoft Documentation](https://learn.microsoft.com/en-gb/typography/opentype/spec/otff)
+
+# Notes
+See [NOTES.md](NOTES.md) for development notes and my thought process.
 
 # Purpose 
-    A library and note taking repository. Used for understanding how true type fonts work with documentation.
-    A study for how TrueType fonts work and how I would use them in a project from scratch.
+A library and note taking repository. Used for understanding how true type fonts work with documentation.
+A study for how TrueType fonts work and how I would use them in a project from scratch.
 
 ## Reasoning
 Some libraries I've seen on github are basic enough so users don't care about learning how TrueType works.
