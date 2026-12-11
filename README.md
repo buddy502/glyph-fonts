@@ -1,29 +1,38 @@
 # TrueType Font Docs
-* [TrueType Apple Documentation](https://developer.apple.com/fonts/TrueType-Reference-Manual/)
-After some consideration, I think it's best to ignore the Apple documentation. The Microsoft docs has
-the same amount of information but it's structured better.
+
+After some consideration, I decided to ignore the Apple documentation. The Microsoft docs have
+the same amount of information but are structured better.
+
 * [TrueType Microsoft Documentation](https://learn.microsoft.com/en-gb/typography/opentype/spec/otff)
+* [TrueType Apple Documentation](https://developer.apple.com/fonts/TrueType-Reference-Manual/)
 
 # Notes
+
 See [NOTES.md](NOTES.md) for development notes and my thought process.
 
-# Purpose 
-A library and note taking repository. Used for understanding how TrueType fonts work with documentation.
-A study for how TrueType fonts work and how I would use them in a project from scratch.
+# Purpose
+
+A library and note-taking repository, used for understanding how TrueType fonts work alongside the
+documentation. It is a study of how TrueType fonts work and how I would use them in a project from scratch.
 
 ## Reasoning
-Some libraries I've seen on github have:
-    * Confusing codebases
-    * Cannot learn from it (create glyph with one function)
-    * Little explanation
+
+Some libraries I've seen on GitHub have:
+
+* Confusing codebases
+* Little to learn from (a glyph is created with one function call)
+* Little explanation
 
 ## Library
-Creates a library that gives users the ability to use TrueType file functions with the oportunity to learn
-how TrueType truly works.
+
+A library that gives users TrueType file functions, with the opportunity to learn how TrueType
+really works.
 
 ### What am I looking at?
-TrueType font files are just files filled with binary in Big-Endian format. To access certain areas you
-read through the file and find tables at certain bits. For example, to find the cmap table you just
-iterate through the font file until you get the ascii characters 'c' && 'm' && 'a' && 'p'.
 
-Don't be afraid to use an LLM to help when you're confused or stuck as long as you're learning something.
+A TrueType font file is binary data, and every multi-byte number in it is stored in big-endian order.
+The file starts with a table directory that lists each table's 4-character tag, its offset, and its
+length. To find a table, such as `cmap`, you search the directory for the tag `cmap` and then jump to
+the offset stored in that entry.
+
+Don't be afraid to use an LLM to help when you're confused or stuck, as long as you're learning something.
