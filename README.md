@@ -1,7 +1,9 @@
 # TrueType Font Docs
 
-After some consideration, I decided to ignore the Apple documentation. The Microsoft docs have
-the same amount of information but are structured better.
+I will be using the Microsoft docs instead of the Apple docs. The Microsoft docs have the same
+amount of information but are structured better and easier to follow. You can still use the Apple
+documentation just fine, but I recommend the Microsoft documentation if you want to understand
+the font format described in these notes.
 
 * [TrueType Microsoft Documentation](https://learn.microsoft.com/en-gb/typography/opentype/spec/otff)
 * [TrueType Apple Documentation](https://developer.apple.com/fonts/TrueType-Reference-Manual/)
