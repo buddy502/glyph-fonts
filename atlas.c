@@ -171,7 +171,9 @@
     that cmap turns unicode into glyphs.
 */
 
-#include <stdint.h>
+#include "headers/atlas/atlas.h"
+#include "headers/utils/utils.h"
+
 #include <stdio.h>
 
 uint32_t read_u32(const unsigned char *p) {
@@ -185,11 +187,30 @@ uint16_t read_u16(const unsigned char *p) {
     return ((uint16_t)p[0] << 8) | p[1];
 }
 
+
+/*
+    Each 'cmap' subtable is in one of nine currently available formats. These are format 0,
+    format 2, format 4, format 6, format 8, format 10, format 12, format 13,
+    and format 14 described in the next section.
+
+    The Macintosh standard character to glyph mapping is supported by format 0.
+    Format 2 supports a mixed 8/16 bit mapping useful for Japanese, Chinese and Korean.
+    Format 4 is used for 16 bit mappings. Format 6 is used for dense 16 bit mappings.
+
+    Formats 8, 10, and 12, 13, and 14 are used for mixed 16/32-bit and pure 32-bit mappings.
+    This supports text encoded with surrogates in Unicode 2.0 and later.
+*/
 void find_cmap(const unsigned char *font) {
     uint16_t numTables = read_u16(font + 4);
 
+    const unsigned char cmap_name[] = "cmap";
+    unsigned char const* cmap_table = seek_table(font, cmap_name);
+
+    uint32_t first_offset = read_u32(cmap_table + 8);
+    printf("first cmap offset: %u\n", first_offset);
+
     for (int i = 0; i < numTables; i++) {
-        const unsigned char *entry = font + 12 + i * 16;
+        const unsigned char *entry = font + 12 + (i * 16);
 
         // find character cmap in ascii for header
         if (entry[0] == 'c' &&
@@ -198,10 +219,7 @@ void find_cmap(const unsigned char *font) {
             entry[3] == 'p') {
 
             uint32_t offset = read_u32(entry + 8);
-            uint32_t length = read_u32(entry + 12);
-
             printf("cmap offset: %u\n", offset);
-            printf("cmap length: %u\n", length);
 
             const unsigned char *cmap = font + offset;
 
@@ -211,29 +229,48 @@ void find_cmap(const unsigned char *font) {
                 // each encoding record is 8 bytes, offset is 4 because of version + subtables
                 const unsigned char *record = cmap + 4 + i * 8;
 
-                uint16_t platformID = read_u16(record);
-                uint16_t encodingID = read_u16(record + 2);
                 uint32_t subtableOffset = read_u32(record + 4);
-
                 const unsigned char *subtable = cmap + subtableOffset;
-
                 uint16_t format = read_u16(subtable);
 
-                printf("Platform ID: %u\n", platformID);
-                printf("Encoding ID: %u\n", encodingID);
-                printf("Subtable offset: %u\n", subtableOffset);
                 printf("Format: %u\n\n", format);
             }
-
-            printf("cmap version: %u\n", read_u16(cmap));
-            printf("number of subtables: %u\n",
-                   read_u16(cmap + 2));
 
             return;
         }
     }
 
     printf("cmap not found\n");
+}
+
+// Find the format the font is using, then
+// Insert Unicode character into CMAP
+void insert_into_cmap(unsigned char* font) {
+    uint16_t numTables = read_u16(font + 4);
+
+    for (size_t i = 0; i < numTables; ++i) {
+        const unsigned char* entry = font + 12 + (i * 16);
+
+        if (entry[0] == 'c' &&
+            entry[1] == 'm' &&
+            entry[2] == 'a' &&
+            entry[3] == 'p') {
+
+            uint32_t offset = read_u32(entry + 8);
+
+            const unsigned char *cmap = font + offset;
+
+            uint16_t numSubtables = read_u16(cmap + 2);
+
+            for (size_t i = 0; i < numSubtables; ++i) {
+                const unsigned char *record = cmap + 4 + i * 8;
+
+                // read format in case of different fonts
+                uint16_t format = read_u16(record);
+                printf("Format: %u\n", format);
+            }
+        }
+    }
 }
 
 /*
@@ -250,8 +287,6 @@ void find_cmap(const unsigned char *font) {
     omg, I just realized that I needed help, so I went to look up the function, and it looks like I copied it
     from geeksforgeeks. I didn't, trust me bro :)
 */
-
-#include "headers/atlas/atlas.h"
 
 long getCodePoint(const unsigned char *str, size_t len, int index, CodePointCursor *cursor) {
     const unsigned char *p = str;

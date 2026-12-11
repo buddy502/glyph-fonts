@@ -1,11 +1,12 @@
+#include "headers/atlas/atlas.h"
+#include "headers/utils/utils.h"
+
 #include <wchar.h>
 #include <locale.h>
 
 #include <stdio.h>
 #include <string.h>
 
-#include "headers/atlas/atlas.h"
-#include "headers/utils/utils.h"
 
 int main(void) {
     setlocale(LC_ALL, "");
