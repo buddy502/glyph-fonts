@@ -291,3 +291,9 @@ long getCodePoint(const unsigned char *str, size_t len, int index, CodePointCurs
 
     return -1;
 }
+
+void get_glyph_cmap(const unsigned char* font) {
+    uint16_t format = get_cmap_format(font);
+
+    printf("format: %u\n", format);
+}

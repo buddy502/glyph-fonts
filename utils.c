@@ -80,3 +80,12 @@ static const unsigned char* find_table_data(const unsigned char *font, const cha
     const unsigned char* find_##fn(const unsigned char *font) { return find_table_data(font, tag); }
 FONT_TABLE_LIST(X)
 #undef X
+
+// Return the format the TTF file uses.
+uint16_t get_cmap_format(const unsigned char* font) {
+    if (!font) return -1;
+    const unsigned char* cmap_head = find_cmap(font);
+    uint16_t format = read_u16(cmap_head + 28);     // header 12 + EncodingRecord 16
+
+    return format;
+}

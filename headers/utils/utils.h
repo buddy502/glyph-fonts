@@ -2,6 +2,7 @@
 #define UTILS_H
 
 #include <stdio.h>
+#include <stdint.h>
 
 #define FONT_TABLE_LIST(X) \
     /* required */ \
@@ -37,7 +38,6 @@ unsigned char* read_font_file(const char* font_file, const char* mode);
 
 const unsigned char* seek_table(const unsigned char* font, const unsigned char* table);
 
-const unsigned char* find_cmap(const unsigned char *font);
-const unsigned char* find_head(const unsigned char *font);
+uint16_t get_cmap_format(const unsigned char* font);
 
 #endif

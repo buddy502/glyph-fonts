@@ -18,4 +18,6 @@ typedef struct {
 
 long getCodePoint(const unsigned char *str, size_t len, int index, CodePointCursor *cursor);
 
+void get_glyph_cmap(const unsigned char* font);
+
 #endif

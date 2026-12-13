@@ -18,6 +18,8 @@ int main(void) {
     //find_cmap(font);
     find_head(font);
 
+    get_glyph_cmap(font);
+
     free(font);
 
     //unsigned char hexval[] = {0xD0, 0x90};
