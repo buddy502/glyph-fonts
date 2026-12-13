@@ -187,7 +187,6 @@ uint16_t read_u16(const unsigned char *p) {
     return ((uint16_t)p[0] << 8) | p[1];
 }
 
-
 // Find the format the font is using, then
 // Insert Unicode character into CMAP
 void insert_into_cmap(unsigned char* font) {
@@ -292,8 +291,40 @@ long getCodePoint(const unsigned char *str, size_t len, int index, CodePointCurs
     return -1;
 }
 
-void get_glyph_cmap(const unsigned char* font) {
-    uint16_t format = get_cmap_format(font);
+void get_glyph_cmap(const unsigned char* font, long codepoint) {
+    const unsigned char* cmap_tag = find_cmap(font);
 
+    uint16_t format = get_cmap_format(font);
     printf("format: %u\n", format);
+
+    // According to the format in the docs, we are required to check 
+    // every format in the case where a font file uses a different one.
+
+    // Implement lookup for every unicode character in format
+    switch (format) {
+        // Macintosh 
+        case 0:
+            {
+                const unsigned char* glyph_index = cmap_tag + 6;
+                if (codepoint < 255) {
+                    printf("glyph index is: [U+%04X]\n", glyph_index[codepoint]);
+                } else {
+                    printf("Codepoint is greater than uint8_t\n");
+                }
+                break;
+            };
+        case 1:
+            {
+                break;
+            };
+        case 2:
+            {
+                break;
+            };
+        case 4:
+            {
+                break;
+            };
+        default: break;
+    }
 }

@@ -41,7 +41,7 @@ unsigned char* read_font_file(const char* font_file, const char* mode) {
 const unsigned char* seek_table(const unsigned char* font, const unsigned char* table) {
     uint16_t numTables = read_u16(font + 4);
 
-    for (size_t i = 0; i < numTables; ++i) {
+    for (int i = 0; i < numTables; ++i) {
         const unsigned char* entry = font + 12 + (i * 16);
         // We know the table is an array of 4 uint8's, therefore, if we check for the full 4
         // byte array, we could check if they're equal
@@ -88,4 +88,7 @@ uint16_t get_cmap_format(const unsigned char* font) {
     uint16_t format = read_u16(cmap_head + 28);     // header 12 + EncodingRecord 16
 
     return format;
+}
+
+const unsigned char* find_subtable(const unsigned char* font, int bitvalue) {
 }

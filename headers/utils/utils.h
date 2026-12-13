@@ -39,5 +39,6 @@ unsigned char* read_font_file(const char* font_file, const char* mode);
 const unsigned char* seek_table(const unsigned char* font, const unsigned char* table);
 
 uint16_t get_cmap_format(const unsigned char* font);
+const unsigned char* find_subtable(const unsigned char* font, int bitvalue);
 
 #endif
