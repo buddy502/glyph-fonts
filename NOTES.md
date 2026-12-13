@@ -15,7 +15,11 @@ This was also confusing me at first, "const unsigned char* entry = font + 12 + (
 In any case, if you are confused about bit addition, it's most likely going to be a change in tables or subtables.
 
 ## Code structure
-Since the file is simply just a pointer to memory, you can iterate through the tables using the bit addition
+* Since the file is simply just a pointer to memory, you can iterate through the tables using the bit addition
 as demonstrated earlier.
 For example, a function could give you an unsigned char* where the function iterates
 through until it finds the table. Then you can just call the function to get the table location. 
+
+* When reading through the table directories, there are different locations you read from. There is a tag directory
+as well as the offset directory where you read from the tags. You need to go into the offset before reading any values.
+For example, you find 'cmap', then + 8 into offset where you can then start read variables like major version and minor version.

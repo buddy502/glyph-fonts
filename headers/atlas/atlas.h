@@ -9,7 +9,7 @@ uint16_t read_u16(const unsigned char *p);
 
 // Usefull in instances where the user is able to select a specific
 // character index in a string. The speed is almost unnoticeable.
-// Temporary struct
+// Temporary struct, updates to cursor later on or deprecated
 typedef struct {
     const unsigned char *base;  // string being used
     const unsigned char *ptr;   // starting character
@@ -17,8 +17,5 @@ typedef struct {
 } CodePointCursor;
 
 long getCodePoint(const unsigned char *str, size_t len, int index, CodePointCursor *cursor);
-
-int find_cmap(const unsigned char *font);
-
 
 #endif

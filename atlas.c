@@ -188,29 +188,6 @@ uint16_t read_u16(const unsigned char *p) {
 }
 
 
-/*
-    Each 'cmap' subtable is in one of nine currently available formats. These are format 0,
-    format 2, format 4, format 6, format 8, format 10, format 12, format 13,
-    and format 14 described in the next section.
-
-    The Macintosh standard character to glyph mapping is supported by format 0.
-    Format 2 supports a mixed 8/16 bit mapping useful for Japanese, Chinese and Korean.
-    Format 4 is used for 16 bit mappings. Format 6 is used for dense 16 bit mappings.
-
-    Formats 8, 10, and 12, 13, and 14 are used for mixed 16/32-bit and pure 32-bit mappings.
-    This supports text encoded with surrogates in Unicode 2.0 and later.
-*/
-int find_cmap(const unsigned char *font) {
-    const unsigned char cmap_name[] = "cmap";
-    unsigned char const* cmap_table = seek_table(font, cmap_name);
-    if (cmap_table == NULL) return -1;
-
-    uint32_t cmap_file_offset = read_u32(cmap_table + 8);
-    printf("first cmap offset: %u\n", cmap_file_offset);
-
-    return 0;
-}
-
 // Find the format the font is using, then
 // Insert Unicode character into CMAP
 void insert_into_cmap(unsigned char* font) {

@@ -15,17 +15,16 @@ int main(void) {
 
     unsigned char* font = read_font_file(font_file, mode); 
 
-    find_cmap(font);
+    //find_cmap(font);
+    find_head(font);
 
     free(font);
 
-    unsigned char hexval[] = {0xD0, 0x90};
-    int len = strlen((const char*)hexval);
-    CodePointCursor cur = {0};
-
-    long codepoint = getCodePoint(hexval, len, 0, &cur);
-
-    printf("U+%04lX\n", codepoint);
+    //unsigned char hexval[] = {0xD0, 0x90};
+    //int len = strlen((const char*)hexval);
+    //CodePointCursor cur = {0};
+    //long codepoint = getCodePoint(hexval, len, 0, &cur);
+    //printf("U+%04lX\n", codepoint);
 
     return 0;
 }

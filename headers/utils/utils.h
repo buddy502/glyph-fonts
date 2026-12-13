@@ -3,8 +3,41 @@
 
 #include <stdio.h>
 
+#define FONT_TABLE_LIST(X) \
+    /* required */ \
+    X(cmap, "cmap") X(head, "head") X(hhea, "hhea") X(hmtx, "hmtx") \
+    X(maxp, "maxp") X(name, "name") X(os2, "OS/2") X(post, "post") \
+    /* TrueType outlines */ \
+    X(cvt, "cvt ") X(fpgm, "fpgm") X(glyf, "glyf") X(loca, "loca") \
+    X(prep, "prep") X(gasp, "gasp") \
+    /* CFF outlines, SVG */ \
+    X(cff, "CFF ") X(cff2, "CFF2") X(vorg, "VORG") X(svg, "SVG ") \
+    /* bitmaps */ \
+    X(ebdt, "EBDT") X(eblc, "EBLC") X(ebsc, "EBSC") \
+    X(cbdt, "CBDT") X(cblc, "CBLC") X(sbix, "sbix") \
+    /* advanced typography */ \
+    X(base, "BASE") X(gdef, "GDEF") X(gpos, "GPOS") X(gsub, "GSUB") \
+    X(jstf, "JSTF") X(math, "MATH") \
+    /* variations */ \
+    X(avar, "avar") X(cvar, "cvar") X(fvar, "fvar") X(gvar, "gvar") \
+    X(hvar, "HVAR") X(mvar, "MVAR") X(stat, "STAT") X(vvar, "VVAR") \
+    /* color */ \
+    X(colr, "COLR") X(cpal, "CPAL") \
+    /* other */ \
+    X(dsig, "DSIG") X(hdmx, "hdmx") X(kern, "kern") X(ltsh, "LTSH") \
+    X(merg, "MERG") X(meta, "meta") X(pclt, "PCLT") X(vdmx, "VDMX") \
+    X(vhea, "vhea") X(vmtx, "vmtx")
+
+// Declares tables, each returns a pointer to the table's data, or NULL
+#define X(fn, tag) const unsigned char* find_##fn(const unsigned char *font);
+FONT_TABLE_LIST(X)
+#undef X
+
 unsigned char* read_font_file(const char* font_file, const char* mode);
 
 const unsigned char* seek_table(const unsigned char* font, const unsigned char* table);
+
+const unsigned char* find_cmap(const unsigned char *font);
+const unsigned char* find_head(const unsigned char *font);
 
 #endif

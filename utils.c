@@ -53,3 +53,30 @@ const unsigned char* seek_table(const unsigned char* font, const unsigned char* 
     fprintf(stderr, "ERR in function 'seek_table', Failed to find table in font file, file: %s, line: %d\n", __FILE__, __LINE__);
     return NULL;
 }
+
+/*
+    Each 'cmap' subtable is in one of nine currently available formats. These are format 0,
+    format 2, format 4, format 6, format 8, format 10, format 12, format 13,
+    and format 14 described in the next section.
+
+    The Macintosh standard character to glyph mapping is supported by format 0.
+    Format 2 supports a mixed 8/16 bit mapping useful for Japanese, Chinese and Korean.
+    Format 4 is used for 16 bit mappings. Format 6 is used for dense 16 bit mappings.
+
+    Formats 8, 10, and 12, 13, and 14 are used for mixed 16/32-bit and pure 32-bit mappings.
+    This supports text encoded with surrogates in Unicode 2.0 and later.
+*/
+
+static const unsigned char* find_table_data(const unsigned char *font, const char *tag) {
+    if (font == NULL) return NULL;
+    const unsigned char *entry = seek_table(font, (const unsigned char *)tag);
+    if (entry == NULL) return NULL;
+    return font + read_u32(entry + 8);  // offset field is 8 bytes into the entry
+}
+
+// Generate all the table functions
+// Returns a pointer to the tables data from offset field
+#define X(fn, tag) \
+    const unsigned char* find_##fn(const unsigned char *font) { return find_table_data(font, tag); }
+FONT_TABLE_LIST(X)
+#undef X
