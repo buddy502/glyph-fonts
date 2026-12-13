@@ -49,5 +49,7 @@ const unsigned char* seek_table(const unsigned char* font, const unsigned char* 
             return entry;
         }
     }
+    // Handle table not existing
+    fprintf(stderr, "ERR in function 'seek_table', Failed to find table in font file, file: %s, line: %d\n", __FILE__, __LINE__);
     return NULL;
 }

@@ -1,5 +1,5 @@
 /*
-    If you want to follow along, make sure read the Digitizing Letterforms section before continuing.
+    If you want to follow along, make sure to understand how the ttf file structure works, or not.
 
     Each TrueType is created as a set of points shaping a parabolic curve.
     Types of curves:
@@ -200,47 +200,15 @@ uint16_t read_u16(const unsigned char *p) {
     Formats 8, 10, and 12, 13, and 14 are used for mixed 16/32-bit and pure 32-bit mappings.
     This supports text encoded with surrogates in Unicode 2.0 and later.
 */
-void find_cmap(const unsigned char *font) {
-    uint16_t numTables = read_u16(font + 4);
-
+int find_cmap(const unsigned char *font) {
     const unsigned char cmap_name[] = "cmap";
     unsigned char const* cmap_table = seek_table(font, cmap_name);
+    if (cmap_table == NULL) return -1;
 
-    uint32_t first_offset = read_u32(cmap_table + 8);
-    printf("first cmap offset: %u\n", first_offset);
+    uint32_t cmap_file_offset = read_u32(cmap_table + 8);
+    printf("first cmap offset: %u\n", cmap_file_offset);
 
-    for (int i = 0; i < numTables; i++) {
-        const unsigned char *entry = font + 12 + (i * 16);
-
-        // find character cmap in ascii for header
-        if (entry[0] == 'c' &&
-            entry[1] == 'm' &&
-            entry[2] == 'a' &&
-            entry[3] == 'p') {
-
-            uint32_t offset = read_u32(entry + 8);
-            printf("cmap offset: %u\n", offset);
-
-            const unsigned char *cmap = font + offset;
-
-            uint16_t numSubtables = read_u16(cmap + 2);
-
-            for (int i = 0; i < numSubtables; ++i) {
-                // each encoding record is 8 bytes, offset is 4 because of version + subtables
-                const unsigned char *record = cmap + 4 + i * 8;
-
-                uint32_t subtableOffset = read_u32(record + 4);
-                const unsigned char *subtable = cmap + subtableOffset;
-                uint16_t format = read_u16(subtable);
-
-                printf("Format: %u\n\n", format);
-            }
-
-            return;
-        }
-    }
-
-    printf("cmap not found\n");
+    return 0;
 }
 
 // Find the format the font is using, then
@@ -282,12 +250,14 @@ void insert_into_cmap(unsigned char* font) {
 
     Use bitmask to check for byte count.
 */
-
 /*
     omg, I just realized that I needed help, so I went to look up the function, and it looks like I copied it
     from geeksforgeeks. I didn't, trust me bro :)
 */
 
+/*
+    Given a string hex value, return the codepoint of the string
+*/
 long getCodePoint(const unsigned char *str, size_t len, int index, CodePointCursor *cursor) {
     const unsigned char *p = str;
     int pos = 0;
@@ -297,10 +267,10 @@ long getCodePoint(const unsigned char *str, size_t len, int index, CodePointCurs
     }
 
     while (*str) {
-        // don't abbreviate codepoint 😭
         unsigned long codepoint;
         uint8_t bytes;
 
+        // count bytes
         if ((*str & 0x80) == 0) {
             codepoint = *str;
             bytes = 1;
@@ -317,14 +287,12 @@ long getCodePoint(const unsigned char *str, size_t len, int index, CodePointCurs
             return -1;
         }
 
+        // handle continuation bytes
         for (int i = 1; i < bytes; ++i){
-            if (str[i] == '\0') {
+            if ((str[i] & 0xC0) != 0x80) return -1;
 
-            }
-            if ((str[i] & 0xC0) != 0x80)
-                return -1;
-
-            codepoint = (codepoint << 6) | (str[i] & 0x3F);
+            // 0x3F is 0011 1111
+            codepoint = (codepoint << 6) | (str[i] & 0x3F); // only 6 bits carry data, not all 8
         }
 
         if ((bytes == 3 && codepoint < 0x800) ||

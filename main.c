@@ -1,7 +1,6 @@
 #include "headers/atlas/atlas.h"
 #include "headers/utils/utils.h"
 
-#include <wchar.h>
 #include <locale.h>
 
 #include <stdio.h>
@@ -27,7 +26,6 @@ int main(void) {
     long codepoint = getCodePoint(hexval, len, 0, &cur);
 
     printf("U+%04lX\n", codepoint);
-
 
     return 0;
 }
