@@ -234,7 +234,7 @@ void insert_into_cmap(unsigned char* font) {
 /*
     Given a string hex value, return the codepoint of the string
 */
-long getCodePoint(const unsigned char *str, size_t len, int index, CodePointCursor *cursor) {
+long getCodePoint(const unsigned char *str, int index, CodePointCursor *cursor) {
     const unsigned char *p = str;
     int pos = 0;
     if (cursor && cursor->base == str && cursor->pos <= index) {
@@ -278,8 +278,11 @@ long getCodePoint(const unsigned char *str, size_t len, int index, CodePointCurs
             return -1;
 
         if (pos == index) {
-            if (cursor)
-                cursor->base = str; cursor->ptr = p; cursor->pos = pos;
+            if (cursor) {
+                cursor->base = str;
+                cursor->ptr = p;
+                cursor->pos = pos;
+            }
 
             return codepoint;
         }
@@ -291,7 +294,12 @@ long getCodePoint(const unsigned char *str, size_t len, int index, CodePointCurs
     return -1;
 }
 
-void get_glyph_cmap(const unsigned char* font, long codepoint) {
+/*
+    Find the format the font is using. Depending on the format, the glyph ID array
+    is arranged differently. Coverage of each format is required to use the glyph
+    unicode characters.
+*/
+void get_glyph_format(const unsigned char* font, long codepoint) {
     const unsigned char* cmap_tag = find_cmap(font);
 
     uint16_t format = get_cmap_format(font);
@@ -304,27 +312,14 @@ void get_glyph_cmap(const unsigned char* font, long codepoint) {
     switch (format) {
         // Macintosh 
         case 0:
-            {
-                const unsigned char* glyph_index = cmap_tag + 6;
-                if (codepoint < 255) {
-                    printf("glyph index is: [U+%04X]\n", glyph_index[codepoint]);
-                } else {
-                    printf("Codepoint is greater than uint8_t\n");
-                }
-                break;
-            };
-        case 1:
-            {
-                break;
-            };
+            cmap_format_0(cmap_tag, codepoint);
+            break;
         case 2:
-            {
-                break;
-            };
+            break;
         case 4:
-            {
-                break;
-            };
-        default: break;
+            break;
+        default:
+            printf("Format invalid or unimplemented");
+            break;
     }
 }

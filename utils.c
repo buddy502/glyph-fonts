@@ -90,5 +90,56 @@ uint16_t get_cmap_format(const unsigned char* font) {
     return format;
 }
 
-const unsigned char* find_subtable(const unsigned char* font, int bitvalue) {
+// codepoint holds up to 4 bytes
+// return a string from the codepoint
+unsigned char *str_from_codepoint(long codepoint) {
+    if (codepoint < 0 || codepoint > 0x10FFFF ||
+        (codepoint >= 0xD800 && codepoint <= 0xDFFF)) {
+        return NULL;   // out of range or surrogate
+    }
+
+    unsigned char *out = malloc(5);   // max 4 bytes + terminator
+    if (!out) return NULL;
+
+    if (codepoint <= 0x7F) {
+        out[0] = (unsigned char)codepoint;
+        out[1] = '\0';
+    } else if (codepoint <= 0x7FF) {
+        out[0] = 0xC0 | (codepoint >> 6);
+        out[1] = 0x80 | (codepoint & 0x3F);
+        out[2] = '\0';
+    } else if (codepoint <= 0xFFFF) {
+        out[0] = 0xE0 | (codepoint >> 12);
+        out[1] = 0x80 | ((codepoint >> 6) & 0x3F);
+        out[2] = 0x80 | (codepoint & 0x3F);
+        out[3] = '\0';
+    } else {
+        out[0] = 0xF0 | (codepoint >> 18);
+        out[1] = 0x80 | ((codepoint >> 12) & 0x3F);
+        out[2] = 0x80 | ((codepoint >> 6) & 0x3F);
+        out[3] = 0x80 | (codepoint & 0x3F);
+        out[4] = '\0';
+    }
+    return out;
+}
+
+// Possibly Deprecated
+//const unsigned char* find_subtable(const unsigned char* font, int bitvalue) {
+//}
+
+/**********************
+    Format Functions
+**********************/
+// Functions could return bool if codepoint is invalid so it doesn't write the glyph.
+
+void cmap_format_0(const unsigned char* location, long codepoint) {
+    const unsigned char* glyph_index = location + 6;
+    if (codepoint < 255) {
+        printf("glyph index is: [U+%04X]\n", glyph_index[codepoint]);
+    } else {
+        printf("Codepoint is greater than uint8_t\n");
+    }
+}
+
+void cmap_format_4(const unsigned char* location, long codepoint) {
 }

@@ -41,4 +41,12 @@ const unsigned char* seek_table(const unsigned char* font, const unsigned char* 
 uint16_t get_cmap_format(const unsigned char* font);
 const unsigned char* find_subtable(const unsigned char* font, int bitvalue);
 
+unsigned char* str_from_codepoint(long codepoint);
+
+/**********************
+    Format Functions
+**********************/
+void cmap_format_0(const unsigned char* location, long codepoint);
+void cmap_format_4(const unsigned char* location, long codepoint);
+
 #endif
