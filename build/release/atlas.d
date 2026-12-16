@@ -1,4 +1,3 @@
-build/release/atlas.o: atlas.c headers/atlas/atlas.h \
- headers/utils/utils.h
-headers/atlas/atlas.h:
-headers/utils/utils.h:
+build/release/atlas.o: atlas.c glyph_fonts/atlas.h glyph_fonts/utils.h
+glyph_fonts/atlas.h:
+glyph_fonts/utils.h:

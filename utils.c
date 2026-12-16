@@ -1,5 +1,5 @@
-#include "headers/utils/utils.h"
-#include "headers/atlas/atlas.h"
+#include "glyph_fonts/utils.h"
+#include "glyph_fonts/atlas.h"
 
 #include <stdlib.h>
 #include <stdint.h>
