@@ -92,7 +92,7 @@ uint16_t get_cmap_format(const unsigned char* font) {
 
 // codepoint holds up to 4 bytes
 // return a string from the codepoint
-unsigned char *str_from_codepoint(long codepoint) {
+unsigned char *hex_from_codepoint(long codepoint) {
     if (codepoint < 0 || codepoint > 0x10FFFF ||
         (codepoint >= 0xD800 && codepoint <= 0xDFFF)) {
         return NULL;   // out of range or surrogate

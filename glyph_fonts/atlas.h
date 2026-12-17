@@ -16,7 +16,7 @@ typedef struct {
     int pos;
 } CodePointCursor;
 
-long getCodePoint(const unsigned char *str, int index, CodePointCursor *cursor);
+long getCodePoint(const unsigned char *str, int len, int index, CodePointCursor *cursor);
 
 void get_glyph_format(const unsigned char* font, long codepoint);
 

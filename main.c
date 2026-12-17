@@ -17,20 +17,21 @@ int main(void) {
         Test code, in a real application you would probably draw the text to a 
         window instead.
     */
-    uint32_t hexval[] = {0x2593};
+    unsigned char hexval[] = {0xC3, 0xA9};
     int len = strlen((const char*)hexval);
     CodePointCursor cur = {0};
-    long codepoint = getCodePoint((const unsigned char*)hexval, 0, &cur);
+    long codepoint = getCodePoint(hexval, len, 0, &cur);
 
-    unsigned char* str_codepoint = str_from_codepoint(codepoint);
+    printf("[U+%04lu]\n", codepoint);
+    unsigned char* str_codepoint = hex_from_codepoint(codepoint);
     printf("%p\n", str_codepoint);
 
     unsigned char* font = read_font_file(font_file, mode); 
 
-    find_cmap(font);
-    find_head(font);
+    //find_cmap(font);
+    //find_head(font);
 
-    get_glyph_format(font, codepoint);
+    //get_glyph_format(font, codepoint);
 
     free(font);
 

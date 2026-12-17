@@ -232,17 +232,22 @@ void insert_into_cmap(unsigned char* font) {
 */
 
 /*
-    Given a string hex value, return the codepoint of the string
+    Return the codepoint of the string
+
+    Bytes are required to be an array where each value holds 1 byte.
+    e.g NOT {0x2593}, it's {0x25, 0x93}
+
+    CodePointCursor struct will probably be removed in the future.
 */
-long getCodePoint(const unsigned char *str, int index, CodePointCursor *cursor) {
-    const unsigned char *p = str;
+long getCodePoint(const unsigned char *str, int len, int index, CodePointCursor *cursor) {
+    const unsigned char *cur_ptr = str;
     int pos = 0;
     if (cursor && cursor->base == str && cursor->pos <= index) {
-        p = cursor->ptr;
+        cur_ptr = cursor->ptr;
         pos = cursor->pos;
     }
 
-    while (*str) {
+    while (len--) {
         unsigned long codepoint;
         uint8_t bytes;
 
@@ -260,6 +265,7 @@ long getCodePoint(const unsigned char *str, int index, CodePointCursor *cursor) 
             codepoint = *str & 0x07;
             bytes = 4;
         } else {
+            fprintf(stderr, "ERROR counting bytes\n");
             return -1;
         }
 
@@ -280,7 +286,7 @@ long getCodePoint(const unsigned char *str, int index, CodePointCursor *cursor) 
         if (pos == index) {
             if (cursor) {
                 cursor->base = str;
-                cursor->ptr = p;
+                cursor->ptr = cur_ptr;
                 cursor->pos = pos;
             }
 
