@@ -14,8 +14,6 @@ int main(void) {
     char *font_file = "fonts/DejaVuSansMono-format0.ttf";
     char *mode = "rb";
 
-    //WinMain();
-
     /*
         Test code, in a real application you would probably draw the text to a 
         window instead.
@@ -25,9 +23,7 @@ int main(void) {
     CodePointCursor cur = {0};
     long codepoint = getCodePoint(hexval, len, 0, &cur);
 
-    printf("[U+%04lu]\n", codepoint);
     unsigned char* str_codepoint = hex_from_codepoint(codepoint);
-    printf("%p\n", str_codepoint);
 
     unsigned char* font = read_font_file(font_file, mode); 
 
@@ -38,5 +34,6 @@ int main(void) {
 
     free(font);
 
-    return 0;
+    // so much fricken red squiggly lines :(
+    return WinMain(GetModuleHandle(NULL), NULL, GetCommandLineA(), SW_SHOWDEFAULT);
 }

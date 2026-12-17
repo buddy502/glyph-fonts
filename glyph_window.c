@@ -4,22 +4,16 @@
 LRESULT CALLBACK WindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam) {
     switch (uMsg) {
         case WM_DESTROY:
-            PostQuitMessage(0); // Exit message loop
+            PostQuitMessage(0);
             return 0;
-        case WM_PAINT: {
-            PAINTSTRUCT ps;
-            HDC hdc = BeginPaint(hwnd, &ps);
-            TextOut(hdc, 50, 50, "Hello, Windows 11!", 18);
-            EndPaint(hwnd, &ps);
-            return 0;
-        }
+        default:
+            break;
     }
     return DefWindowProc(hwnd, uMsg, wParam, lParam);
 }
 
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int nCmdShow) {
-    // Define and register window class
-    const char CLASS_NAME[] = "MyWinClass";
+    const char CLASS_NAME[] = "WindowClass";
 
     WNDCLASS wc = {0};
     wc.lpfnWndProc   = WindowProc;
@@ -34,7 +28,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 
     // Create the window
     HWND hwnd = CreateWindowEx(
-        0, CLASS_NAME, "Windows 11 C Example",
+        0, CLASS_NAME, "Test Glyphs Window",
         WS_OVERLAPPEDWINDOW,
         CW_USEDEFAULT, CW_USEDEFAULT, 500, 300,
         NULL, NULL, hInstance, NULL
@@ -56,4 +50,26 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
     }
 
     return (int) msg.wParam;
+}
+
+int RunMessageLoop(HWND hwnd) {
+    MSG msg = {0};
+    BOOL running = TRUE;
+
+    while (running) {
+        while (PeekMessage(&msg, NULL, 0, 0, PM_REMOVE)) {
+            if (msg.message == WM_QUIT) {
+                running = FALSE;
+                break;
+            }
+            TranslateMessage(&msg);
+            DispatchMessage(&msg);
+        }
+
+        if (!running) break;
+
+        Sleep(1);
+    }
+
+    return (int)msg.wParam;
 }
