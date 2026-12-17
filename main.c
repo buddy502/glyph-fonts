@@ -1,5 +1,6 @@
 #include "glyph_fonts/atlas.h"
 #include "glyph_fonts/utils.h"
+#include "glyph_fonts/glyph_window.h"
 
 #include <locale.h>
 
@@ -12,6 +13,8 @@ int main(void) {
 
     char *font_file = "fonts/DejaVuSansMono-format0.ttf";
     char *mode = "rb";
+
+    //WinMain();
 
     /*
         Test code, in a real application you would probably draw the text to a 

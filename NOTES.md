@@ -23,3 +23,8 @@ through until it finds the table. Then you can just call the function to get the
 * When reading through the table directories, there are different locations you read from. There is a tag directory
 as well as the offset directory where you read from the tags. You need to go into the offset before reading any values.
 For example, you find 'cmap', then + 8 into offset where you can then start read variables like major version and minor version.
+
+### Thought process
+Normally, other libraries that use text require a font that needs to be loaded. Loading a font means parsing
+the tables and sets things like font size etc. Using the font on the other hand means calling to some function
+that rasterizes the glyphs from the outlines.
