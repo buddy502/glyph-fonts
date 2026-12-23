@@ -8,6 +8,10 @@ the font format described in these notes.
 * [TrueType Microsoft Documentation](https://learn.microsoft.com/en-gb/typography/opentype/spec/otff)
 * [TrueType Apple Documentation](https://developer.apple.com/fonts/TrueType-Reference-Manual/)
 
+Author: Sebastian Lague (OMG Thank you)
+* [Coding Adventure: Rendering Text](https://www.youtube.com/watch?v=SO83KQuuZvg&t=40s)
+
+
 # Notes
 
 See [NOTES.md](NOTES.md) for development notes and my thought process.

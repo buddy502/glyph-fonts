@@ -1,6 +1,5 @@
 #include "glyph_fonts/glyph_window.h"
 
-// Window Procedure: handles messages sent to the window
 LRESULT CALLBACK WindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam) {
     switch (uMsg) {
         case WM_DESTROY:
@@ -30,7 +29,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
     HWND hwnd = CreateWindowEx(
         0, CLASS_NAME, "Test Glyphs Window",
         WS_OVERLAPPEDWINDOW,
-        CW_USEDEFAULT, CW_USEDEFAULT, 500, 300,
+        CW_USEDEFAULT, CW_USEDEFAULT, 800, 600,
         NULL, NULL, hInstance, NULL
     );
 
@@ -73,3 +72,10 @@ int RunMessageLoop(HWND hwnd) {
 
     return (int)msg.wParam;
 }
+
+
+/*
+    Actions take to draw a glyph onto the window loop through the OpenType headers tags.
+*/
+
+

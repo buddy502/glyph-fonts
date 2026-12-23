@@ -305,6 +305,7 @@ long getCodePoint(const unsigned char *str, int len, int index, CodePointCursor 
     is arranged differently. Coverage of each format is required to use the glyph
     unicode characters.
 */
+
 void get_glyph_format(const unsigned char* font, long codepoint) {
     const unsigned char* cmap_tag = find_cmap(font);
 
@@ -319,8 +320,6 @@ void get_glyph_format(const unsigned char* font, long codepoint) {
         // Macintosh 
         case 0:
             cmap_format_0(cmap_tag, codepoint);
-            break;
-        case 2:
             break;
         case 4:
             break;

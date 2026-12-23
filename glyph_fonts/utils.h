@@ -47,6 +47,10 @@ int str_from_hex();
 /**********************
     Format Functions
 **********************/
+
+/*
+    Define formats, used for deciding how to modify glyphs and bytes
+*/
 void cmap_format_0(const unsigned char* location, long codepoint);
 void cmap_format_4(const unsigned char* location, long codepoint);
 

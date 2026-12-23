@@ -28,3 +28,6 @@ For example, you find 'cmap', then + 8 into offset where you can then start read
 Normally, other libraries that use text require a font that needs to be loaded. Loading a font means parsing
 the tables and sets things like font size etc. Using the font on the other hand means calling to some function
 that rasterizes the glyphs from the outlines.
+
+Drawing a glyph takes many steps, currently I don't know how you would draw a glyph out of the thousands
+from just the tags given.
