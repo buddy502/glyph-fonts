@@ -4,9 +4,6 @@
 #include <stdlib.h>
 #include <stdint.h>
 
-uint32_t read_u32(const unsigned char *p);
-uint16_t read_u16(const unsigned char *p);
-
 // Usefull in instances where the user is able to select a specific
 // character index in a string. The speed is almost unnoticeable.
 // Temporary struct, updates to cursor later on or deprecated
@@ -16,7 +13,7 @@ typedef struct {
     int pos;
 } CodePointCursor;
 
-long getCodePoint(const unsigned char *str, int len, int index, CodePointCursor *cursor);
+long get_codepoint(const unsigned char *str, int len, int index, CodePointCursor *cursor);
 
 void get_glyph_format(const unsigned char* font, long codepoint);
 

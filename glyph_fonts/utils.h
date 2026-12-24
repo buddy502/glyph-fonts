@@ -3,6 +3,18 @@
 
 #include <stdio.h>
 #include <stdint.h>
+#include <stdbool.h>
+#include <stdarg.h>
+
+void log_file_line();
+#define TODO(...) log_at(__FILE__, __LINE__, __VA_ARGS__)
+#define UNIMPLEMENTED(...) log_at(__FILE__, __LINE__, __VA_ARGS__)
+
+uint16_t read_u16(const unsigned char *p);
+uint32_t read_u32(const unsigned char *p);
+
+int16_t read_i16(const unsigned char *p);
+int32_t read_i32(const unsigned char *p);
 
 #define FONT_TABLE_LIST(X) \
     /* required */ \
@@ -44,6 +56,9 @@ unsigned char* hex_from_codepoint(long codepoint);
 int char_from_hex(char c);
 int str_from_hex();
 
+// Check if the bit is 0 or not in a byte
+inline bool flag_bit_is_set(uint8_t value, int bitindex);
+
 /**********************
     Format Functions
 **********************/
@@ -52,6 +67,11 @@ int str_from_hex();
     Define formats, used for deciding how to modify glyphs and bytes
 */
 void cmap_format_0(const unsigned char* location, long codepoint);
-void cmap_format_4(const unsigned char* location, long codepoint);
+//void cmap_format_4(const unsigned char* location, long codepoint);
+
+
+void read_simple_glyph(const unsigned char* font, unsigned char* text);
+void read_glyph_coordinates(const unsigned char* font, int16_t point);
+void read_composite_glyph();
 
 #endif

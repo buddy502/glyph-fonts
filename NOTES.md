@@ -14,6 +14,10 @@ This was also confusing me at first, "const unsigned char* entry = font + 12 + (
 
 In any case, if you are confused about bit addition, it's most likely going to be a change in tables or subtables.
 
+# Possible changes
+Passing in the font to each function could be annoying at some point. I'll probably change it to a struct
+at some point or leave it if there's no reason to.
+
 ## Code structure
 * Since the file is simply just a pointer to memory, you can iterate through the tables using the bit addition
 as demonstrated earlier.

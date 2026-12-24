@@ -176,17 +176,6 @@
 
 #include <stdio.h>
 
-uint32_t read_u32(const unsigned char *p) {
-    return ((uint32_t)p[0] << 24) |
-           ((uint32_t)p[1] << 16) |
-           ((uint32_t)p[2] << 8)  |
-           ((uint32_t)p[3]);
-}
-
-uint16_t read_u16(const unsigned char *p) {
-    return ((uint16_t)p[0] << 8) | p[1];
-}
-
 // Find the format the font is using, then
 // Insert Unicode character into CMAP
 void insert_into_cmap(unsigned char* font) {
@@ -239,7 +228,7 @@ void insert_into_cmap(unsigned char* font) {
 
     CodePointCursor struct will probably be removed in the future.
 */
-long getCodePoint(const unsigned char *str, int len, int index, CodePointCursor *cursor) {
+long get_codepoint(const unsigned char *str, int len, int index, CodePointCursor *cursor) {
     const unsigned char *cur_ptr = str;
     int pos = 0;
     if (cursor && cursor->base == str && cursor->pos <= index) {
