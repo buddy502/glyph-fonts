@@ -170,65 +170,117 @@ void cmap_format_0(const unsigned char* location, long codepoint) {
     }
 }
 
-inline bool flag_bit_is_set(uint8_t value, int bitindex) {
+/*
+   Simple Character glyph is read as:
+
+   Bit	Name	        Meaning
+   0	On curve	    1 = on curve, 0 = off curve
+   1	X short	        1 = X is 1 byte, else 2
+   2	Y short	        1 = Y is 1 byte, else 2
+   3	Repeat	        Next byte = extra repeats
+   4	X same/sign	    If bit 1 = 1: 1 = positive, 0 = negative. If bit 1 = 0: 1 = same X, 0 = 2-byte signed
+   5	Y same/sign	    Same as bit 4, using bit 2 and Y
+   6	Overlap	        Contours may overlap (reserved in older specs)
+   7	Reserved	    0
+*/
+
+// Read bit from simple character glyph flag
+static inline bool flag_bit_is_set(uint8_t value, int bitindex) {
     return ((value >> bitindex) & 1) == 1;
 }
 
-/*
-    Simple Character glyph is read as:
-
-    Bit	Name	        Meaning
-    0	On curve	    1 = on curve, 0 = off curve
-    1	X short	        1 = X is 1 byte, else 2
-    2	Y short	        1 = Y is 1 byte, else 2
-    3	Repeat	        Next byte = extra repeats
-    4	X same/sign	    If bit 1 = 1: 1 = positive, 0 = negative. If bit 1 = 0: 1 = same X, 0 = 2-byte signed
-    5	Y same/sign	    Same as bit 4, using bit 2 and Y
-    6	Overlap	        Contours may overlap (reserved in older specs)
-    7	Reserved	    0
-*/
 
 // Use the glyhph contour indicies and find coordinates X and Y on the glyph
-void read_glyph_coordinates(const unsigned char* font, int16_t point) {
-    const unsigned char* glyf = find_glyf(font);
-    // x-vector & y-vector coordinates
-    int16_t numOfContours = (int16_t)read_u16(glyf);
-    for (int16_t i = 0; i < numOfContours; ++i) {
+// p must point at the first x coordinate byte
+static void read_glyph_coordinates(const unsigned char* p, GlyphData* g) {
+    // every x value is stored first, then every y value, so go through twice
+    for (int pass = 0; pass < 2; ++pass) {
+        bool readingX = (pass == 0);
+        int offsetSizeFlagBit = readingX ? 1 : 2;
+        int offsetSignOrSkipBit = readingX ? 4 : 5;
+        int16_t value = 0;  // each point is stored as an offset from the last one
+
+        for (size_t i = 0; i < g->numPoints; ++i) {
+            uint8_t flag = g->points[i].flag;
+
+            if (flag_bit_is_set(flag, offsetSizeFlagBit)) {
+                // 1 byte offset, the other bit is its sign (set = positive)
+                int offset = *p++;
+                value += flag_bit_is_set(flag, offsetSignOrSkipBit) ? offset : -offset;
+            } else if (!flag_bit_is_set(flag, offsetSignOrSkipBit)) {
+                // 2 byte signed offset
+                value += (int16_t)read_u16(p);
+                p += 2;
+            }
+            // otherwise skip: no bytes to read, value stays the same
+
+            if (readingX) g->points[i].x = value;
+            else g->points[i].y = value;
+        }
     }
 }
 
-void read_simple_glyph(const unsigned char* font, unsigned char* text) {
+void read_simple_glyph(const unsigned char* font, GlyphData* g) {
     const unsigned char* glyf = find_glyf(font);
+    g->numPoints = 0;  // stays 0 if nothing gets read
+    g->numOfContours = 0;
 
-    /*
-       read # of contours
-       If the number of contours is greater than or equal to zero, this is a simple glyph.
-       If negative, this is a composite glyph — the value -1 should be used for composite glyphs.
-    */
+    // negative means composite glyph
     int16_t numOfContours = (int16_t)read_u16(glyf);
-    uint16_t *endPtsOfContours = NULL;
+    if (numOfContours < 0) {
+        read_composite_glyph();
+        return;
+    }
+    if (numOfContours == 0) return;
 
-    if (numOfContours > 0) {
-        endPtsOfContours = malloc((size_t)numOfContours * sizeof *endPtsOfContours);
-        if (endPtsOfContours != NULL) {
-            for (int16_t i = 0; i < numOfContours; ++i) {
-                // 2 bytes per entry
-                endPtsOfContours[i] = read_u16(glyf + 10 + 2 * i);
-                printf("%d\n", endPtsOfContours[i]);
-            }
+    // contour end indices start after the 10 byte header
+    uint16_t* ends = realloc(g->endPtsOfContours, (size_t)numOfContours * sizeof *ends);
+    if (ends == NULL) return;
+    g->endPtsOfContours = ends;
+
+    const unsigned char* p = glyf + 10;
+    for (int16_t i = 0; i < numOfContours; ++i, p += 2) {
+        ends[i] = read_u16(p);
+    }
+
+    size_t numPoints = (size_t)ends[numOfContours - 1] + 1;
+    GlyphPoint* points = realloc(g->points, numPoints * sizeof *points);
+    if (points == NULL) return;
+    g->points = points;
+    g->numPoints = numPoints;
+    g->numOfContours = numOfContours;
+
+    p += 2 + read_u16(p);  // skip instructionLength and the instructions
+
+    // read one flag per point
+    for (size_t i = 0; i < numPoints; ++i) {
+        uint8_t flag = *p++;
+        points[i].flag = flag;
+
+        // bit 3: the next byte is how many EXTRA points use this flag
+        if (flag_bit_is_set(flag, 3)) {
+            uint8_t repeat = *p++;
+            while (repeat-- > 0 && i + 1 < numPoints) points[++i].flag = flag;
         }
     }
 
-    printf("%d\n", numOfContours);
-
-    free(endPtsOfContours);
-
-    // if # of contours == -1, read a composite glyph
-    if (numOfContours == -1) {
-        UNIMPLEMENTED("Read composite glyph");
-        read_composite_glyph();
-    }
+    read_glyph_coordinates(p, g);
 }
 
 void read_composite_glyph() {
+}
+
+void show_glyph_textures(const unsigned char* font, GlyphData* glyphdata) {
+    read_simple_glyph(font, glyphdata);
+
+    TODO("Plot points on window");
+    for (size_t i = 0; i < glyphdata->numPoints; ++i) {
+        printf("(%d, %d)\n", glyphdata->points[i].x, glyphdata->points[i].y);
+    }
+}
+
+void free_glyph_data(GlyphData* g) {
+    free(g->points);
+    free(g->endPtsOfContours);
+    *g = (GlyphData){0};  // makes it safe to reuse or free again
 }

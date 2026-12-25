@@ -6,8 +6,20 @@
 #include <stdbool.h>
 #include <stdarg.h>
 
+typedef struct {
+    int16_t x, y;
+    uint8_t flag;    // reused and resized on each call, same as docs
+} GlyphPoint;
+
+typedef struct {
+    GlyphPoint *points;
+    uint16_t *endPtsOfContours;  // index of the last point in each contour
+    size_t numPoints;
+    int16_t numOfContours;
+} GlyphData;
+
 void log_file_line();
-#define TODO(...) log_at(__FILE__, __LINE__, __VA_ARGS__)
+#define TODO(...) log_at(__FILE__, __LINE__, "TODO: " __VA_ARGS__)
 #define UNIMPLEMENTED(...) log_at(__FILE__, __LINE__, __VA_ARGS__)
 
 uint16_t read_u16(const unsigned char *p);
@@ -57,7 +69,7 @@ int char_from_hex(char c);
 int str_from_hex();
 
 // Check if the bit is 0 or not in a byte
-inline bool flag_bit_is_set(uint8_t value, int bitindex);
+static inline bool flag_bit_is_set(uint8_t value, int bitindex);
 
 /**********************
     Format Functions
@@ -70,8 +82,12 @@ void cmap_format_0(const unsigned char* location, long codepoint);
 //void cmap_format_4(const unsigned char* location, long codepoint);
 
 
-void read_simple_glyph(const unsigned char* font, unsigned char* text);
-void read_glyph_coordinates(const unsigned char* font, int16_t point);
+void read_simple_glyph(const unsigned char* font, GlyphData* g);
+static void read_glyph_coordinates(const unsigned char* p, GlyphData* g);
 void read_composite_glyph();
+
+void show_glyph_textures(const unsigned char* font, GlyphData* glyphdata);
+
+void free_glyph_data(GlyphData* g);
 
 #endif

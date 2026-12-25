@@ -28,9 +28,13 @@ int main(void) {
     //find_cmap(font);
     //find_head(font);
 
-    read_simple_glyph(font, test_str);
+    //read_simple_glyph(font, test_str);
 
     //get_glyph_format(font, codepoint);
+
+    GlyphData glyphdata = {0};
+    show_glyph_textures(font, &glyphdata);
+    free_glyph_data(&glyphdata);
 
     free(font);
 
