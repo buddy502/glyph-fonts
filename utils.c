@@ -33,6 +33,10 @@ int32_t read_i32(const unsigned char *p) {
     return (int32_t)read_u32(p);
 }
 
+uint8_t read_byte(const unsigned char *p) {
+    return p[0];
+}
+
 
 unsigned char* read_font_file(const char* font_file, const char* mode) {
     FILE *file = fopen(font_file, mode);
