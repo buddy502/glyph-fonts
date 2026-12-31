@@ -1,5 +1,6 @@
 #include "glyph_fonts/utils.h"
 #include "glyph_fonts/atlas.h"
+#include "glyph_fonts/glyph_window.h"
 
 #include <stdlib.h>
 #include <stdint.h>
@@ -38,6 +39,7 @@ uint8_t read_byte(const unsigned char *p) {
 }
 
 
+// Read the font file and return a pointer to the beginning
 unsigned char* read_font_file(const char* font_file, const char* mode) {
     FILE *file = fopen(font_file, mode);
 
@@ -274,12 +276,17 @@ void read_simple_glyph(const unsigned char* font, GlyphData* g) {
 void read_composite_glyph() {
 }
 
-void show_glyph_textures(const unsigned char* font, GlyphData* glyphdata) {
+void show_glyph_textures(HDC hdc, const unsigned char* font, GlyphData* glyphdata) {
     read_simple_glyph(font, glyphdata);
 
-    TODO("Plot points on window");
+    const float scale = 300.0f / 2048.0f;    // font units per em
+    const int left = 100, baseline = 400;    // where the glyph sits in the window
+
     for (size_t i = 0; i < glyphdata->numPoints; ++i) {
+        int x = left + (int)(glyphdata->points[i].x * scale);
+        int y = baseline - (int)(glyphdata->points[i].y * scale);  // minus flips y
         printf("(%d, %d)\n", glyphdata->points[i].x, glyphdata->points[i].y);
+        plot_point(hdc, x, y);
     }
 }
 

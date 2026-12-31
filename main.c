@@ -15,7 +15,6 @@ int main(void) {
 
     unsigned char test_str[] = "Hello, World!";
 
-
     unsigned char hexval[] = {0xC3, 0xA9};
     int len = strlen((const char*)hexval);
     CodePointCursor cur = {0};
@@ -24,6 +23,7 @@ int main(void) {
     unsigned char* str_codepoint = hex_from_codepoint(codepoint);
 
     unsigned char* font = read_font_file(font_file, mode); 
+    if (!font) { fprintf(stderr, "Could not read font file\n"); return 1; }
 
     //find_cmap(font);
     //find_head(font);
@@ -33,11 +33,10 @@ int main(void) {
     //get_glyph_format(font, codepoint);
 
     GlyphData glyphdata = {0};
-    show_glyph_textures(font, &glyphdata);
-    free_glyph_data(&glyphdata);
+    int running_window = run_window(font, &glyphdata);
 
+    free_glyph_data(&glyphdata);
     free(font);
 
-    // so much fricken red squiggly lines :(
-    return WinMain(GetModuleHandle(NULL), NULL, GetCommandLineA(), SW_SHOWDEFAULT);
+    return running_window;
 }

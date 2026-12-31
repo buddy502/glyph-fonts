@@ -1,6 +1,8 @@
 #ifndef UTILS_H
 #define UTILS_H
 
+#include <windows.h> // Main Windows API header
+
 #include <stdio.h>
 #include <stdint.h>
 #include <stdbool.h>
@@ -86,7 +88,7 @@ void read_simple_glyph(const unsigned char* font, GlyphData* g);
 static void read_glyph_coordinates(const unsigned char* p, GlyphData* g);
 void read_composite_glyph();
 
-void show_glyph_textures(const unsigned char* font, GlyphData* glyphdata);
+void show_glyph_textures(HDC hdc, const unsigned char* font, GlyphData* glyphdata);
 
 void free_glyph_data(GlyphData* g);
 
